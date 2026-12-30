@@ -29,6 +29,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Send one Telegram connectivity test
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
+        run: |
+          python -c "from globalwatch.publisher import send_message; send_message('🌍 GLOBAL WATCH — TEST MESSAGE\\n\\nTelegram delivery test successful. This is a private setup check; no news claim is being reported.')"
+
       - name: Dry-run: collect candidate headlines
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
