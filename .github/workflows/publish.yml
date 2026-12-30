@@ -37,7 +37,15 @@ jobs:
         run: |
           python -c "from globalwatch.publisher import send_message; send_message('🌍 GLOBAL WATCH — TEST MESSAGE\\n\\nTelegram delivery test successful. This is a private setup check; no news claim is being reported.')"
 
+      - name: Publish new headlines automatically
+        if: github.event_name == 'schedule'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
+        run: python -m globalwatch
+
       - name: Dry-run: collect candidate headlines
+        if: github.event_name == 'workflow_dispatch'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
