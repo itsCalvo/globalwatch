@@ -22,7 +22,7 @@
     section{padding:76px 0}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}.sectionhead h2{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.04em;margin:8px 0}.sectionhead p{color:var(--muted);max-width:390px;margin:0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{background:linear-gradient(145deg,#11243a,#0b1928);border:1px solid var(--line);padding:24px;min-height:190px;border-radius:8px}.tile .num{color:var(--gold);font-size:11px;letter-spacing:.16em}.tile h3{margin:22px 0 8px;font-size:19px}.tile p{color:var(--muted);font-size:14px;margin:0}.statement{border-left:2px solid var(--gold);padding:8px 0 8px 25px;font-size:clamp(22px,3vw,34px);line-height:1.3;max-width:850px;letter-spacing:-.025em}
     .trust{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:start}.trust p{color:var(--muted)}.rules{display:grid;gap:12px}.rule{border-bottom:1px solid var(--line);padding:0 0 12px;color:#d5dee7;font-size:14px}.rule b{color:var(--cyan);margin-right:8px}
     .cta{background:linear-gradient(120deg,#132a40,#0d1b2b);border:1px solid #2a4258;border-radius:10px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:30px}.cta h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0}.cta p{color:var(--muted);margin:0}.footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer a{color:#dce5ed;text-decoration:none}
-    @media(max-width:760px){.hero{padding:76px 0 58px}.grid{grid-template-columns:1fr}.sectionhead{display:block}.sectionhead p{margin-top:12px}.trust{grid-template-columns:1fr;gap:24px}.cta{display:block;padding:26px}.cta .btn{margin-top:22px}.nav{height:70px}}
+    .latest{padding-top:54px}.latest-status{color:var(--muted);font-size:14px;padding:18px 0}.latest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.story{background:linear-gradient(145deg,#11243a,#0b1928);border:1px solid var(--line);padding:22px;border-radius:8px;min-height:220px;display:flex;flex-direction:column}.story-meta{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.story h3{font-size:17px;line-height:1.35;margin:15px 0 10px}.story p{font-size:13px;color:var(--muted);margin:0 0 18px}.story a{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.08em;text-decoration:none;margin-top:auto}.story a:hover{text-decoration:underline}.latest-more{margin-top:24px}.latest-empty{border:1px dashed var(--line);padding:22px;color:var(--muted);border-radius:8px}@media(max-width:760px){.latest-grid{grid-template-columns:1fr}}\n    @media(max-width:760px){.hero{padding:76px 0 58px}.grid{grid-template-columns:1fr}.sectionhead{display:block}.sectionhead p{margin-top:12px}.trust{grid-template-columns:1fr;gap:24px}.cta{display:block;padding:26px}.cta .btn{margin-top:22px}.nav{height:70px}}
   </style>
 </head>
 <body>
@@ -46,6 +46,12 @@
       </div>
       <div class="ticker"><b>WORLD AFFAIRS</b><span>•</span><span>AFRICA WATCH</span><span>•</span><span>BUSINESS & ECONOMY</span><span>•</span><span>SCIENCE & TECHNOLOGY</span><span>•</span><span>HUMANITARIAN</span></div>
     </div>
+    <section class="wrap latest" id="latest">
+      <div class="sectionhead"><div><div class="eyebrow">Live from our newsroom feed</div><h2>Latest updates.</h2></div><p>Recent source-linked stories selected for the Global Watch briefing. Open the original report for full coverage.</p></div>
+      <div id="latest-status" class="latest-status" role="status">Loading the latest updates…</div>
+      <div id="latest-grid" class="latest-grid" aria-live="polite"></div>
+      <div class="latest-more"><a class="btn secondary" href="https://t.me/globalwatch247" target="_blank" rel="noopener">GET UPDATES ON TELEGRAM ↗</a></div>
+    </section>
     <section class="wrap" id="coverage">
       <div class="sectionhead"><div><div class="eyebrow">What we follow</div><h2>Ten lenses on a changing world.</h2></div><p>We track the developments that shape countries, markets, communities and the future.</p></div>
       <div class="grid">
@@ -75,5 +81,56 @@
     </section>
   </main>
   <footer class="wrap footer"><span>© 2026 Global Watch 24/7. WORLD IN FOCUS.</span><span><a href="https://t.me/globalwatch247" target="_blank" rel="noopener">Telegram</a></span></footer>
+  <script>
+    (() => {
+      const endpoint = "https://fracvashessqzuzlhgnl.supabase.co/functions/v1/globalwatch-public-feed";
+      const grid = document.getElementById("latest-grid");
+      const status = document.getElementById("latest-status");
+      const safeDate = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      };
+      const node = (tag, className, value) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (value !== undefined) el.textContent = value;
+        return el;
+      };
+      async function loadLatest() {
+        try {
+          const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+          if (!response.ok) throw new Error("Feed request failed");
+          const data = await response.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          grid.replaceChildren();
+          if (!items.length) {
+            status.textContent = "No approved updates are available right now. Follow Telegram for new posts.";
+            return;
+          }
+          items.forEach((item) => {
+            const card = node("article", "story");
+            const meta = [item.category, item.source, safeDate(item.posted_at || item.published_at)].filter(Boolean).join(" · ");
+            card.append(node("div", "story-meta", (item.emoji ? item.emoji + "  " : "") + (item.alert && item.alert !== "GLOBAL UPDATE" ? item.alert + " · " : "") + meta));
+            card.append(node("h3", "", item.title || "Global update"));
+            if (item.summary) card.append(node("p", "", item.summary));
+            if (typeof item.link === "string" && item.link.startsWith("https://")) {
+              const link = node("a", "", "READ ORIGINAL REPORT ↗");
+              link.href = item.link;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              card.append(link);
+            }
+            grid.append(card);
+          });
+          status.textContent = "Updated " + safeDate(data.updated_at) + " · " + items.length + " recent stories";
+        } catch (_error) {
+          status.textContent = "The live feed is temporarily unavailable. You can still follow the latest posts on Telegram.";
+          grid.replaceChildren();
+        }
+      }
+      loadLatest();
+      window.setInterval(loadLatest, 120000);
+    })();
+  </script>
 </body>
 </html>
