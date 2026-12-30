@@ -1,45 +1,59 @@
 # Global Watch 24/7
 
-Automated, source-linked global news monitoring for the Telegram channel [@globalwatch247](https://t.me/globalwatch247).
+**The World in Focus.** Global developments, African perspectives and clear, source-linked reporting.
 
-## Current stage
+- Telegram: [@globalwatch247](https://t.me/globalwatch247)
+- Telegram bot: [@globalwatch_bot](https://t.me/globalwatch_bot)
+- Public website: deployment pending
 
-This is the first working foundation:
-- Pulls headlines from a small set of public RSS feeds.
-- Filters for global affairs, conflict, geopolitics, security, disasters and economics.
-- Deduplicates previously published article links using a repository state file.
-- Publishes concise headline-and-source posts to Telegram.
-- Runs on GitHub Actions; no paid hosting or AI API is required.
+## Live publishing architecture
 
-**Editorial limitation:** this first version does not independently verify claims or write original analysis. It republishes short factual headlines with links to the originating publishers. A source appearing in the feed is not proof that every claim is true. We will add verification and editorial review before expanding coverage.
+Global Watch runs on Supabase Edge Functions, PostgreSQL, pg_cron, pg_net, RSS feeds, Gemini-assisted editorial screening and the Telegram Bot API.
 
-## Setup
+- `globalwatch-ai-editor` checks nine RSS feeds, deduplicates candidates and scores stories using supplied source material.
+- `globalwatch-publisher` publishes at most one AI-approved article per five-minute invocation.
+- Both scheduled jobs run independently. The AI editor runs every 15 minutes; the Telegram publisher runs every five minutes.
+- Article state, editorial decisions and delivery outcomes are stored in `public.globalwatch_articles`.
 
-1. Create a Telegram bot with @BotFather and add it as an administrator of @globalwatch247 with permission to post.
-2. In this repository, open **Settings → Secrets and variables → Actions**.
-3. Add repository secret `TELEGRAM_BOT_TOKEN` with the bot token. Never commit the token.
-4. Add repository variable `TELEGRAM_CHAT_ID` with `@globalwatch247` (or use a secret with that name if preferred).
-5. Go to **Actions** and enable workflows.
-6. Run **Global Watch Publisher** manually once to test.
+**Important limitation:** AI screening is not independent fact verification. RSS presence does not establish that a claim is true. High-impact, disputed or developing claims need human review and corroboration. Supabase Free projects may pause after inactivity, so uninterrupted 24/7 uptime is not guaranteed.
 
-The workflow runs every 15 minutes. GitHub scheduled workflows are best-effort, not a guaranteed real-time service. Public repository standard GitHub-hosted runners are generally free, subject to GitHub's terms and usage limits.
+## Public website
 
-## Local test
+The `site/` directory contains the static public brand homepage, favicon and social-sharing artwork. It is designed to deploy independently from the legacy Python prototype.
 
-```bash
-python -m pip install -r requirements.txt
-python -m globalwatch --dry-run
-```
+## Editorial coverage
 
-## Editorial rules
+1. Conflict & Security
+2. Geopolitics
+3. Africa Watch
+4. Business & Economy
+5. Technology & Science
+6. Climate & Disasters
+7. Health
+8. Humanitarian
+9. Society & Culture
+10. Sport
 
-- Keep the original publisher link attached to every post.
-- Do not present an unverified claim as confirmed.
-- Do not fabricate context, casualty figures, locations or attribution.
-- Do not copy full articles or publisher images.
-- Correct or delete materially inaccurate posts promptly.
-- Treat conflict reporting with additional caution.
+## Editorial principles
 
-## Configuration
+- Link to original reporting and attribute claims.
+- Do not reproduce full articles or unlicensed publisher images.
+- Do not invent facts, context, figures, quotes or image URLs.
+- Use BREAKING sparingly; GLOBAL UPDATE is the default.
+- Treat conflict and humanitarian reporting with additional care.
+- Correct material errors transparently.
+- Clearly disclose sponsorships and conflicts.
 
-See `globalwatch/config.py` for feeds, keywords and posting limits.
+## Audience and brand documents
+
+- [Audience growth playbook](docs/growth-playbook.md)
+- [Editorial standards](docs/editorial-standards.md)
+- [Social launch pack](docs/social-launch-pack.md)
+
+## Repository note
+
+The original Python/GitHub Actions prototype remains in the repository as historical code. It is not the active production publisher. The Supabase Edge Functions are the active publishing system.
+
+## Secrets
+
+Never commit Telegram bot tokens, Gemini API keys, Supabase service-role keys or cron secrets. These remain in Supabase secrets/Vault.
