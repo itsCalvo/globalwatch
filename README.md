@@ -1,10 +1,10 @@
 # Global Watch 24/7
 
-**The World in Focus.** Global developments, African perspectives and clear, source-linked reporting.
+**The World in Focus.** Global developments, African perspectives and clear, source-linked news updates.
 
 - Telegram: [@globalwatch247](https://t.me/globalwatch247)
 - Telegram bot: [@globalwatch_bot](https://t.me/globalwatch_bot)
-- Public website: deployment pending
+- Website: [global-watch-247.vercel.app](https://global-watch-247.vercel.app/)
 
 ## Live publishing architecture
 
@@ -12,14 +12,13 @@ Global Watch runs on Supabase Edge Functions, PostgreSQL, pg_cron, pg_net, RSS f
 
 - `globalwatch-ai-editor` checks nine RSS feeds, deduplicates candidates and scores stories using supplied source material.
 - `globalwatch-publisher` publishes at most one AI-approved article per five-minute invocation.
-- Both scheduled jobs run independently. The AI editor runs every 15 minutes; the Telegram publisher runs every five minutes.
-- Article state, editorial decisions and delivery outcomes are stored in `public.globalwatch_articles`.
-
-**Important limitation:** AI screening is not independent fact verification. RSS presence does not establish that a claim is true. High-impact, disputed or developing claims need human review and corroboration. Supabase Free projects may pause after inactivity, so uninterrupted 24/7 uptime is not guaranteed.
+- `globalwatch-briefing` creates the daily Global Brief, weekly Week in Focus and weekly Africa Watch from already published source-linked stories.
+- AI screening and AI-generated summaries are not independent fact verification. RSS presence does not establish that a claim is true. High-impact, disputed or developing claims need human review and corroboration.
+- Supabase Free projects may pause after inactivity, so uninterrupted 24/7 uptime is not guaranteed.
 
 ## Public website
 
-The `site/` directory contains the static public brand homepage, favicon and social-sharing artwork. It is designed to deploy independently from the legacy Python prototype.
+The `site/` directory contains the static brand homepage, favicon, social-sharing artwork, robots.txt and sitemap. It deploys from the `main` branch through Vercel.
 
 ## Editorial coverage
 
@@ -34,18 +33,9 @@ The `site/` directory contains the static public brand homepage, favicon and soc
 9. Society & Culture
 10. Sport
 
-## Editorial principles
+## Brand, audience and editorial documents
 
-- Link to original reporting and attribute claims.
-- Do not reproduce full articles or unlicensed publisher images.
-- Do not invent facts, context, figures, quotes or image URLs.
-- Use BREAKING sparingly; GLOBAL UPDATE is the default.
-- Treat conflict and humanitarian reporting with additional care.
-- Correct material errors transparently.
-- Clearly disclose sponsorships and conflicts.
-
-## Audience and brand documents
-
+- [Brand guide](docs/brand-guide.md)
 - [Audience growth playbook](docs/growth-playbook.md)
 - [Editorial standards](docs/editorial-standards.md)
 - [Social launch pack](docs/social-launch-pack.md)
