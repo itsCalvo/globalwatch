@@ -44,7 +44,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
         run: python -m globalwatch
 
-      - name: Dry-run: collect candidate headlines
+      - name: "Dry-run: collect candidate headlines"
         if: github.event_name == 'workflow_dispatch'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
