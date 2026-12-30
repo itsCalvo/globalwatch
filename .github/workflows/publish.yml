@@ -29,11 +29,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Collect and publish
+      - name: Dry-run: collect candidate headlines
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
-        run: python -m globalwatch
+        run: python -m globalwatch --dry-run
 
       - name: Save deduplication state
         run: |
